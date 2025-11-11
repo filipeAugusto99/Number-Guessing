@@ -1,69 +1,57 @@
-import random
+from random import randint
 from art import logo
 
 
-def difficulty(chosen_difficulty):
-    
-    # between this numbers chose one
-    chosen_number = random.choice(list_of_numbers())
-
-    while chosen_difficulty > 0:
-        guess = int(input(f"You have {chosen_difficulty} attempts remaining to guess the number.\n"
-                          f"Make a guess: "))
-        if guess == chosen_number:
-            print(f"You got it! The answer was {chosen_number}.")
-            break
-        if guess < chosen_number:
-            print("Too low.\n"
-                  "Guess again.")
-            chosen_difficulty -= 1
-        if guess > chosen_number:
-            print("Too high. \n"
-                  "Guess again")
-            chosen_difficulty -= 1
-
-        if chosen_difficulty == 0:
-            print("You've run out of guesses. Refresh the page to run again")
-            break
+EASY_LEVEL_TURNS = 10
+HARD_LEVEL_TURNS = 5
 
 
-def list_of_numbers():
-    # receives numbers from 1 to 100
-    list_numbers = []
+# Function to check users' guess against actual answer
+def check_answer(user_guess, actual_answer, turns):
+    """Checks answer against guess, returns the number of turns remaining."""
+    if user_guess > actual_answer:
+        print("Too high.")
+        return turns - 1
+    elif user_guess < actual_answer:
+        print("Too low.")
+        return turns - 1
+    else:
+        print(f"You got it! The answer was {actual_answer}")
 
-    for number in range(1, 101):
-        list_numbers.append(number)
 
-    return list_numbers
+# Function to set difficulty
+def set_difficulty():
+    level = input("Choose a difficulty. Type 'easy' or 'hard': ")
+    if level == "easy":
+        return EASY_LEVEL_TURNS
+    else:
+        return HARD_LEVEL_TURNS
 
 
-def play():
-
+def game():
     print(logo)
+    # Choosing a random number between 1 and 100.
+    print("Welcome to the Number Guessing Game!")
+    print("I'm thinking of a number between 1 and 100.")
+    answer = randint(1, 100)
+
+    turns = set_difficulty()
+
+    # Repeat the guessing functionality if they get it wrong.
+    guess = 0
+    while guess != answer:
+        print(f"You have {turns} attempts remaining to guess the number.")
+        # Let the user guess a number
+        guess = int(input("Make a guess: "))
+        # Track the number of turns and reduce by 1 if they get it wrong
+        turns = check_answer(guess, answer, turns)
+        if turns == 0:
+            print("You've run out of guesses, you lose.")
+            return
+        elif guess != answer:
+            print("Guess again.")
 
 
-
-    # difficulty
-    easy = 10
-    hard = 5
-    game_over = False
+game()
 
 
-    while not game_over:
-
-        player_choice = input("Welcome to the Number Guessing Game!\n"
-                            "I'm thinking of a number between 1 and 100.\n"
-                            "Choose a difficulty. Type 'easy' or 'hard':")
-
-        if player_choice == "easy":
-            difficulty(easy)
-            game_over = True
-
-        elif player_choice == "hard":
-            difficulty(hard)
-            game_over = True
-        else:
-            print("Error, digit only 'easy' or 'hard'!")
-
-
-play()
